@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#8fe6f5">
+  <meta name="description" content="webrch — мод телеграма, discord f1h6">
+  <title>webrch</title>
+  <link rel="icon" href="assets/avatar.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ocean" aria-hidden="true">
+    <div class="caustics"></div>
+    <div class="fish-field" id="fishField"></div>
+    <div class="bubble-field" id="bubbleField"></div>
+  </div>
+
+  <main class="stage">
+    <section class="panel">
+      <div class="panel-shine" aria-hidden="true"></div>
+
+      <header class="identity">
+        <div class="orb" aria-hidden="true"><img src="assets/avatar.png" alt=""></div>
+        <div class="identity-copy">
+          <span class="eyebrow">личная страница</span>
+          <h1>webrch</h1>
+        </div>
+      </header>
+
+      <nav class="links" aria-label="ссылки">
+        <a class="link link-telegram" href="https://t.me/femboygr4m" target="_blank" rel="noopener noreferrer">
+          <img class="link-icon" src="assets/app_home_icon.png" alt="" width="52" height="52">
+          <span class="link-copy">
+            <strong>Telegram</strong>
+            <small>t.me/femboygr4m</small>
+          </span>
+          <span class="chevron" aria-hidden="true"></span>
+        </a>
+
+        <button class="link link-discord" id="discordButton" type="button" data-copy="f1h6">
+          <img class="link-icon" src="assets/discord-aero.svg" alt="" width="52" height="52">
+          <span class="link-copy">
+            <strong>Discord</strong>
+            <small>f1h6 · скопировать ник</small>
+          </span>
+          <span class="chevron" aria-hidden="true"></span>
+        </button>
+      </nav>
+
+      <div class="widgets">
+        <div class="widget widget-clock">
+          <span class="widget-label">время</span>
+          <span class="widget-value" id="clock">--:--</span>
+        </div>
+        <div class="widget widget-visits">
+          <span class="widget-label">посещения</span>
+          <span class="widget-value" id="visits">—</span>
+        </div>
+        <div class="widget widget-aqua" aria-hidden="true">
+          <span class="widget-label">океан</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
