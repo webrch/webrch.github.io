@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ff6ec7">
+  <meta name="description" content="Bring Chat Back (bcb) — kill switch для Roblox: держит игру на не-российском VPN и режет запросы при утечке RU-адреса.">
+  <title>Bring Chat Back — bcb</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <style>
+    :root {
+      --bg: #080a18;
+      --panel: rgba(20, 24, 48, 0.78);
+      --line: rgba(255, 255, 255, 0.14);
+      --text: #f2f4ff;
+      --muted: #a8b0d0;
+      --pink: #ff6ec7;
+      --violet: #9b8cff;
+      --cyan: #56d8f5;
+      --danger: #ff6b8a;
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 600px at 12% 8%, rgba(255, 110, 199, 0.20), transparent 60%),
+        radial-gradient(800px 600px at 88% 18%, rgba(86, 216, 245, 0.18), transparent 60%),
+        radial-gradient(700px 700px at 50% 95%, rgba(155, 140, 255, 0.16), transparent 60%),
+        var(--bg);
+    }
+
+    a { color: inherit; }
+
+    .wrap {
+      width: min(1040px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 72px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .brand img { width: 36px; height: 36px; border-radius: 10px; }
+
+    .topbar nav { display: flex; gap: 18px; flex-wrap: wrap; }
+
+    .topbar nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .topbar nav a:hover, .topbar nav a:focus-visible { color: var(--cyan); }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 36px;
+      align-items: center;
+      padding: 36px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero img {
+      width: 220px;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 28px;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.12), 0 18px 50px rgba(255, 110, 199, 0.22);
+    }
+
+    .kicker {
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin: 0 0 10px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(30px, 5vw, 46px);
+      line-height: 1.1;
+      background: linear-gradient(95deg, var(--pink), var(--violet) 52%, var(--cyan));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .lead {
+      margin: 0 0 24px;
+      max-width: 62ch;
+      color: #d7dcf2;
+    }
+
+    .downloads { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn-win {
+      background: linear-gradient(95deg, var(--pink), var(--violet));
+      border-color: transparent;
+      color: #0b0b18;
+      box-shadow: 0 8px 28px rgba(255, 110, 199, 0.28);
+    }
+
+    .btn-linux, .btn-mac {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+    }
+
+    .btn-linux:hover { border-color: var(--violet); }
+    .btn-mac:hover { border-color: var(--cyan); }
+    .btn-ghost { background: transparent; color: var(--muted); }
+    .btn-ghost:hover { color: var(--text); border-color: var(--line); }
+
+    .note {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .section { margin-top: 48px; }
+
+    h2 {
+      margin: 0 0 18px;
+      font-size: 24px;
+      letter-spacing: -0.01em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .card {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+    }
+
+    .step {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--pink);
+      letter-spacing: 0.12em;
+    }
+
+    .card h3 { margin: 8px 0 6px; font-size: 17px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    code {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.9em;
+      color: var(--cyan);
+      background: rgba(86, 216, 245, 0.10);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .sim {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 18px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+    }
+
+    .sim-controls { display: flex; flex-direction: column; gap: 14px; }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .switch-row strong { display: block; font-size: 15px; }
+    .switch-row small { color: var(--muted); font-size: 13px; }
+
+    .toggle {
+      appearance: none;
+      width: 56px;
+      height: 30px;
+      flex: none;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 107, 138, 0.25);
+      cursor: pointer;
+      position: relative;
+      transition: background 0.2s ease;
+    }
+
+    .toggle::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffd7e0;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .toggle:checked {
+      background: linear-gradient(95deg, rgba(255, 110, 199, 0.65), rgba(86, 216, 245, 0.65));
+    }
+
+    .toggle:checked::after { transform: translateX(26px); background: #eafcff; }
+
+    .state-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .state-list li { font-size: 14px; color: var(--muted); }
+    .state-list li::before { content: "· "; color: var(--cyan); font-weight: 700; }
+
+    .terminal {
+      margin: 0;
+      padding: 18px;
+      border-radius: 14px;
+      background: #0a0d1d;
+      border: 1px solid var(--line);
+      font: 13px/1.7 ui-monospace, "Cascadia Code", Consolas, monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      min-height: 190px;
+    }
+
+    .terminal .ok { color: var(--cyan); }
+    .terminal .bad { color: var(--danger); }
+    .terminal .dim { color: #7c86ad; }
+
+    .cmd-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+    .cmd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 13px;
+    }
+
+    .cmd span:last-child {
+      color: var(--muted);
+      font-family: system-ui, sans-serif;
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .copy {
+      flex: none;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--cyan);
+      font: 12px system-ui, sans-serif;
+      padding: 5px 9px;
+      cursor: pointer;
+    }
+
+    .copy:hover { border-color: var(--cyan); }
+
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .fact {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .fact strong { color: var(--text); display: block; margin-bottom: 4px; }
+
+    footer {
+      margin-top: 52px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    footer a { color: var(--cyan); text-decoration: none; }
+
+    :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+    @media (max-width: 760px) {
+      .hero, .sim { grid-template-columns: 1fr; }
+      .hero { padding: 24px; }
+      .hero img { width: 140px; height: 140px; margin: 0 auto; }
+      .grid, .cmd-grid, .facts { grid-template-columns: 1fr; }
+      .topbar { margin-bottom: 24px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="index.html"><img src="logo.png" alt=""><span>Bring Chat Back</span></a>
+      <nav>
+        <a href="#how">как работает</a>
+        <a href="#try">проверить</a>
+        <a href="#commands">команды</a>
+        <a href="https://github.com/webrch/BringChatBack" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <img src="logo.png" alt="Логотип Bring Chat Back">
+        <div>
+          <p class="kicker">bcb · kill switch для Roblox</p>
+          <h1>Чат остаётся, когда VPN отваливается</h1>
+          <p class="lead">
+            Закрепляете не-российский сервер в INCY, выполняете <code>bcb pin</code>.
+            Пока IP и страна совпадают, Roblox работает. Как только выходной адрес
+            становится российским, утилита закрывает запросы Roblox до того, как клиент их отправит.
+          </p>
+          <div class="downloads">
+            <a class="btn btn-win" href="https://github.com/webrch/BringChatBack/releases/latest/download/bcb-windows.zip">Скачать Windows</a>
+            <a class="btn btn-linux" href="https://github.com/webrch/BringChatBack/releases/latest/download/bcb-linux.zip">Скачать Linux</a>
+            <a class="btn btn-mac" href="https://github.com/webrch/BringChatBack/releases/latest/download/bcb-macos.zip">Скачать macOS</a>
+            <a class="btn btn-ghost" href="https://github.com/webrch/BringChatBack" target="_blank" rel="noopener noreferrer">Исходник</a>
+          </div>
+          <p class="note">Windows проверен. Сборки для Linux и macOS не тестировались.</p>
+        </div>
+      </section>
+
+      <section class="section" id="how">
+        <h2>Три шага</h2>
+        <div class="grid">
+          <div class="card">
+            <div class="step">01</div>
+            <h3>Выбрать сервер</h3>
+            <p>Подключите INCY к не-российскому серверу. Утилита сама определит выходной IP и страну через четыре geo-сервиса.</p>
+          </div>
+          <div class="card">
+            <div class="step">02</div>
+            <h3>Закрепить</h3>
+            <p><code>bcb pin</code> сохраняет IP и страну. Дальше служба <code>BringChatBack</code> проверяет их каждые 2 секунды в фоне.</p>
+          </div>
+          <div class="card">
+            <div class="step">03</div>
+            <h3>Не пустить RU-адрес</h3>
+            <p>При смене IP, страны или при ошибке проверки <code>bcb</code> убивает процессы Roblox, режет его домены через прокси и включает правила Firewall.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="try">
+        <h2>Посмотреть реакцию</h2>
+        <div class="sim">
+          <div class="sim-controls">
+            <label class="switch-row" for="vpnToggle">
+              <span>
+                <strong>VPN на закреплённом сервере</strong>
+                <small id="vpnSubtitle">IP 45.134.10.20 · NL</small>
+              </span>
+              <input class="toggle" id="vpnToggle" type="checkbox" checked aria-label="Состояние VPN">
+            </label>
+            <ul class="state-list" id="stateList"></ul>
+            <p class="note">Переключатель имитирует отключение VPN и показывает, что делает защита.</p>
+          </div>
+          <pre class="terminal" id="terminal" aria-live="polite"></pre>
+        </div>
+      </section>
+
+      <section class="section" id="commands">
+        <h2>Команды</h2>
+        <div class="cmd-grid">
+          <div class="cmd"><code>bcb</code><span>дашборд с градиентом</span><button class="copy" data-copy="bcb" type="button">копировать</button></div>
+          <div class="cmd"><code>bcb pin</code><span>закрепить сервер</span><button class="copy" data-copy="bcb pin" type="button">копировать</button></div>
+          <div class="cmd"><code>bcb unpin</code><span>сменить сервер</span><button class="copy" data-copy="bcb unpin" type="button">копировать</button></div>
+          <div class="cmd"><code>bcb service status</code><span>состояние службы</span><button class="copy" data-copy="bcb service status" type="button">копировать</button></div>
+          <div class="cmd"><code>bcb settings</code><span>сервис и автозагрузка</span><button class="copy" data-copy="bcb settings" type="button">копировать</button></div>
+          <div class="cmd"><code>bcb config --interval 1</code><span>быстрая реакция</span><button class="copy" data-copy="bcb config --interval 1" type="button">копировать</button></div>
+        </div>
+        <div class="facts">
+          <div class="fact"><strong>Права администратора</strong>Процессы и прокси работают без них. Для службы, Firewall и <code>hosts</code> нужен <code>install.bat</code> от админа.</div>
+          <div class="fact"><strong>Что не делает</strong>Утилита не обходит блокировки Roblox. Она не даёт российскому IP уйти от клиента при сбое VPN.</div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Открытый код под MIT · <a href="https://github.com/webrch/BringChatBack" target="_blank" rel="noopener noreferrer">webrch/BringChatBack</a></span>
+      <a href="https://webrch.github.io/">на главную webrch</a>
+    </footer>
+  </div>
+
+  <script>
+    const toggle = document.getElementById('vpnToggle');
+    const subtitle = document.getElementById('vpnSubtitle');
+    const terminal = document.getElementById('terminal');
+    const stateList = document.getElementById('stateList');
+
+    const ALLOWED = {
+      subtitle: 'IP 45.134.10.20 · NL',
+      states: [
+        'Пин: 45.134.10.20 · NL',
+        'Сейчас: 45.134.10.20 · NL',
+        'Совпадение: IP и страна',
+        'Решение: доступ разрешён'
+      ],
+      html: '<span class="dim">[17:04:12]</span> <span class="ok">ALLOW</span> pinned VPN verified\n' +
+            '  IP     : 45.134.10.20\n' +
+            '  country: NL · Нидерланды\n' +
+            '  pin    : 45.134.10.20 · NL\n' +
+            '  Roblox : открыт'
+    };
+
+    const BLOCKED = {
+      subtitle: 'IP 95.31.1.1 · RU',
+      states: [
+        'Пин: 45.134.10.20 · NL',
+        'Сейчас: 95.31.1.1 · RU',
+        'Совпадение: нет',
+        'Решение: блокировка'
+      ],
+      html: '<span class="dim">[17:04:14]</span> <span class="bad">BLOCK</span> Russian exit IP detected\n' +
+            '  killed : RobloxPlayerBeta.exe · Roblox.exe\n' +
+            '  proxy  : ON · *.roblox.com → 403\n' +
+            '  firewall: ON · hosts: ON\n' +
+            '  Roblox : закрыт'
+    };
+
+    function render() {
+      const mode = toggle.checked ? ALLOWED : BLOCKED;
+      subtitle.textContent = mode.subtitle;
+      stateList.innerHTML = mode.states.map(s => '<li>' + s + '</li>').join('');
+      terminal.innerHTML = mode.html;
+    }
+
+    toggle.addEventListener('change', render);
+    render();
+
+    document.querySelectorAll('.copy').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const text = btn.dataset.copy;
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = 'скопировано';
+        } catch {
+          btn.textContent = text;
+        }
+        setTimeout(() => { btn.textContent = 'копировать'; }, 1400);
+      });
+    });
+  </script>
+</body>
+</html>
