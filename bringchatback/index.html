@@ -3,24 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080a18">
+<meta name="theme-color" content="#06040d">
 <meta name="description" content="Bring Chat Back (bcb): закрепляет не-российский VPN и закрывает Roblox при утечке RU-адреса.">
 <title>Bring Chat Back — bcb</title>
 <link rel="icon" href="logo.png" type="image/png">
 <script>
-(function(){
-  try{history.scrollRestoration='manual'}catch(e){}
-  var d=document.documentElement,o=null;
-  try{o=localStorage.getItem('bcb-motion')}catch(e){}
-  var calm=o?o==='off':matchMedia('(prefers-reduced-motion:reduce)').matches;
-  d.classList.add('js',calm?'calm':'pre');
-})();
+(function(){try{history.scrollRestoration='manual'}catch(e){}
+  var d=document.documentElement;d.classList.add('js','pre');})();
 </script>
 <style>
 :root{
-  --bg:#080a18;--bg2:#0d1022;--line:rgba(255,255,255,.13);--line2:rgba(255,255,255,.24);
-  --text:#f2f4ff;--muted:#a8b0d0;--dim:#717a9e;
-  --pink:#ff6ec7;--violet:#9b8cff;--cyan:#56d8f5;--bad:#ff6b8a;--ok:#6cf0c2;
+  --bg:#06040d;--bg2:#0c0818;--line:rgba(192,132,252,.16);--line2:rgba(192,132,252,.36);
+  --text:#f3ecff;--muted:#ab9acb;--dim:#6f608e;
+  --p1:#e9d5ff;--p2:#c084fc;--p3:#8b5cf6;--p4:#6d28d9;
+  --bad:#ff6b9a;--ok:#b794ff;
   --gut:clamp(16px,4vw,56px);
 }
 *{box-sizing:border-box}
@@ -29,140 +25,146 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-ap
 img{max-width:100%;display:block}
 a{color:inherit}
 h1,h2,h3,p{margin:0}
-::selection{background:var(--pink);color:#090916}
-:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:6px}
-.skip{position:fixed;left:12px;top:-60px;z-index:80;background:#fff;color:#000;padding:8px 14px;border-radius:8px;font-weight:600;text-decoration:none}
+code{font:500 .9em ui-monospace,"Cascadia Code",Consolas,monospace;color:var(--p2);background:rgba(192,132,252,.10);padding:1px 6px;border-radius:6px}
+::selection{background:var(--p3);color:#fff}
+:focus-visible{outline:2px solid var(--p2);outline-offset:3px;border-radius:6px}
+.skip{position:fixed;left:12px;top:-60px;z-index:80;background:var(--p2);color:#090512;padding:8px 14px;border-radius:8px;font-weight:600;text-decoration:none}
 .skip:focus{top:12px}
 #cloud{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 main,footer{position:relative;z-index:1}
-.over{font:500 12px/1.3 ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan)}
-.wrap{width:min(1160px,100%);margin:0 auto;padding:0 var(--gut)}
+.over{font:500 12px/1.3 ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--p2)}
+.wrap{width:min(1120px,100%);margin:0 auto;padding:0 var(--gut)}
 
 /* boot */
 #boot{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:16vh;background:var(--bg);cursor:pointer;transition:opacity .6s ease}
 #boot .st{font:500 13px/1 ui-monospace,Consolas,monospace;letter-spacing:.14em;color:var(--muted);margin-bottom:14px;min-height:13px}
 #boot .bar{display:flex;gap:2px}
-#boot .bar i{width:8px;height:12px;background:#1d2138}
-#boot .bar i.on{background:var(--pink);box-shadow:0 0 10px rgba(255,110,199,.6)}
+#boot .bar i{width:8px;height:12px;background:#1a112b}
+#boot .bar i.on{background:var(--p2);box-shadow:0 0 10px rgba(192,132,252,.7)}
 #boot .tap{margin-top:18px;font:500 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.12em;color:var(--dim)}
 #boot.gone{opacity:0;pointer-events:none}
-#flash{position:fixed;inset:0;z-index:49;pointer-events:none;opacity:0;background:radial-gradient(40vmax 40vmax at 50% 50%,rgba(255,190,240,.85),rgba(155,140,255,.32) 40%,transparent 72%);transition:opacity .55s}
+#flash{position:fixed;inset:0;z-index:49;pointer-events:none;opacity:0;background:radial-gradient(40vmax 40vmax at 50% 50%,rgba(216,180,254,.85),rgba(109,40,217,.35) 42%,transparent 72%);transition:opacity .55s}
 #flash.on{opacity:1}
 .pre main,.pre #nav,.pre footer{opacity:0}
 main,#nav,footer{transition:opacity 1s ease}
-html:not(.js) #boot,html:not(.js) #flash{display:none}
 
-/* glass pill nav */
+/* nav */
 #nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:4px;height:52px;padding:0 8px;border-radius:999px;
-  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(255,255,255,.09),0 10px 34px rgba(0,0,0,.5);
+  background:linear-gradient(180deg,rgba(192,132,252,.13),rgba(192,132,252,.03));
+  box-shadow:inset 0 1px 0 rgba(233,213,255,.22),inset 0 0 0 1px rgba(192,132,252,.14),0 10px 34px rgba(0,0,0,.6);
   backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);
   max-width:calc(100vw - 16px);white-space:nowrap}
-#nav .home{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+#nav .home{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 1px rgba(192,132,252,.3)}
 #nav .home img{width:100%;height:100%;object-fit:cover}
-#nav .sep{width:1px;height:20px;background:rgba(255,255,255,.2);margin:0 6px;flex:none}
-#nav a,#nav button{position:relative;display:block;padding:8px 11px;font:inherit;font-size:13px;font-weight:600;color:#c9cfe8;text-decoration:none;border:0;background:none;border-radius:999px;cursor:pointer;transition:color .2s,background .2s}
-#nav a:hover,#nav button:hover{color:#fff;background:rgba(255,255,255,.08)}
-#nav .on{color:#fff}
-#nav .on::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--pink),var(--cyan))}
+#nav .sep{width:1px;height:20px;background:rgba(192,132,252,.25);margin:0 6px;flex:none}
+#nav a{position:relative;display:block;padding:8px 11px;font-size:13px;font-weight:600;color:#c5b6e2;text-decoration:none;border-radius:999px;transition:color .2s,background .2s}
+#nav a:hover{color:#fff;background:rgba(192,132,252,.12)}
+#nav a.on{color:#fff}
+#nav a.on::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--p2),var(--p4))}
 
 /* hero */
 .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:92px var(--gut) clamp(24px,4vh,48px);overflow:hidden}
-.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(180deg,transparent,rgba(8,10,24,.78) 55%,rgba(8,10,24,.86));z-index:0;pointer-events:none}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(180deg,transparent,rgba(6,4,13,.78) 55%,rgba(6,4,13,.88));z-index:0;pointer-events:none}
 .hero>*{position:relative;z-index:1}
-.hero img{border-radius:28px;width:min(46vw,220px);height:auto;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 20px 60px rgba(255,110,199,.22);margin-bottom:20px}
+#dotLogo{width:min(60vw,290px);height:min(60vw,290px);display:block;cursor:crosshair;touch-action:manipulation}
 .hero h1{font-size:clamp(34px,5.4vw,64px);line-height:1.04;letter-spacing:-.02em;max-width:16em;margin:10px 0 16px;
-  background:linear-gradient(95deg,var(--pink),var(--violet) 50%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{color:#d7dcf2;font-size:clamp(16px,1.3vw,19px);max-width:56ch}
+  background:linear-gradient(95deg,var(--p1),var(--p2) 48%,var(--p4));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:#d7cce9;font-size:clamp(16px,1.3vw,19px);max-width:56ch}
 .downloads{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:24px}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700;font-size:14px;transition:transform .18s,box-shadow .18s}
 .btn:hover{transform:translateY(-2px)}
-.btn-main{background:linear-gradient(180deg,#ff9cd9,var(--pink) 50%,#c75bd4);color:#0b0b18;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 30px rgba(255,110,199,.35)}
-.btn-sub{background:rgba(255,255,255,.06);border:1px solid var(--line2);color:var(--text)}
-.btn-sub:hover{border-color:var(--cyan)}
+.btn-main{background:linear-gradient(180deg,#d8b4fe,var(--p2) 52%,#7c3aed);color:#0e071c;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 32px rgba(139,92,246,.45)}
+.btn-sub{background:rgba(192,132,252,.07);border:1px solid var(--line2);color:var(--text)}
+.btn-sub:hover{border-color:var(--p2)}
 .hero .note{margin-top:14px;font-size:13px;color:var(--muted)}
-.chev{margin:26px auto 0;width:28px;height:28px;color:var(--cyan);animation:bob 1.8s ease-in-out infinite}
+.hero .hint{margin-top:6px;font-size:12px;color:var(--dim)}
+.chev{margin:22px auto 0;width:28px;height:28px;color:var(--p2);animation:bob 1.8s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(6px)}}
 
-/* scroll reveal */
+/* reveal */
 .rv{opacity:1}
 .js .rv{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
 .js .rv.in{opacity:1;transform:none}
 
-/* scroll-driven story */
+/* sections */
+.pad{padding:clamp(70px,11vh,130px) 0}
+.sechead{margin-bottom:32px}
+.sechead h2{font-size:clamp(28px,4vw,48px);line-height:1.1;letter-spacing:-.02em;margin-top:8px}
+.prose{max-width:68ch;display:grid;gap:18px;color:#d3c7e8;font-size:clamp(16px,1.25vw,18px)}
+.prose p:first-child{color:var(--text);font-size:clamp(19px,1.7vw,23px);line-height:1.45}
+.quote{border-left:2px solid var(--p2);padding:4px 0 4px 20px;color:var(--p1)}
+.why-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:34px}
+.slab{padding:22px;border:1px solid var(--line);border-radius:16px;background:rgba(22,13,42,.72)}
+.slab h3{font-size:18px;margin-bottom:8px}
+.slab p{font-size:14px;color:var(--muted)}
+
+/* scroll story */
 .flow{position:relative;height:330vh}
 .flow .sticky{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;padding:80px var(--gut)}
 .flow-inner{width:min(900px,100%);margin:0 auto}
 #flowTitle{font-size:clamp(30px,5vw,62px);line-height:1.06;letter-spacing:-.02em;margin:12px 0 18px;min-height:2.15em}
-.terminal{margin:0;padding:18px 20px;border-radius:14px;background:#0a0d1d;border:1px solid var(--line);font:13px/1.75 ui-monospace,"Cascadia Code",Consolas,monospace;white-space:pre-wrap;min-height:180px}
+.terminal{margin:0;padding:18px 20px;border-radius:14px;background:#0a0616;border:1px solid var(--line);font:13px/1.75 ui-monospace,"Cascadia Code",Consolas,monospace;white-space:pre-wrap;min-height:180px}
 .terminal .ok{color:var(--ok)}.terminal .bad{color:var(--bad)}.terminal .dim{color:var(--dim)}
 .ticks{display:flex;gap:8px;margin-top:26px}
-.ticks i{display:block;height:4px;width:52px;background:#242a45;border-radius:3px;overflow:hidden}
-.ticks i b{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--pink),var(--cyan));transform-origin:0 50%;transform:scaleX(0)}
+.ticks i{display:block;height:4px;width:52px;background:#241836;border-radius:3px;overflow:hidden}
+.ticks i b{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--p1),var(--p4));transform-origin:0 50%;transform:scaleX(0)}
 
 /* flip cards */
-.pad{padding:clamp(72px,12vh,140px) 0}
-.sechead{margin-bottom:34px}
-.sechead h2{font-size:clamp(28px,4vw,48px);letter-spacing:-.02em;margin-top:8px}
 .flips{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .flip{perspective:1000px;height:215px}
 .flip .inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 .flip.on .inner{transform:rotateY(180deg)}
-.flip .face{position:absolute;inset:0;padding:20px;border:1px solid var(--line);border-radius:16px;background:rgba(18,22,44,.82);backface-visibility:hidden;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
-.flip .back{transform:rotateY(180deg);background:linear-gradient(160deg,rgba(255,110,199,.14),rgba(86,216,245,.10)),rgba(18,22,44,.92)}
-.flip .num{font:500 12px/1 ui-monospace,Consolas,monospace;color:var(--pink);letter-spacing:.14em}
+.flip .face{position:absolute;inset:0;padding:20px;border:1px solid var(--line);border-radius:16px;background:rgba(20,12,38,.84);backface-visibility:hidden;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.flip .back{transform:rotateY(180deg);background:linear-gradient(160deg,rgba(192,132,252,.18),rgba(109,40,217,.14)),rgba(20,12,38,.94)}
+.flip .num{font:500 12px/1 ui-monospace,Consolas,monospace;color:var(--p2);letter-spacing:.14em}
 .flip h3{font-size:19px}
 .flip .face p{font-size:14px;color:var(--muted)}
-.flip .hint{font-size:12px;color:var(--cyan)}
-.flip .face:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.flip .hint{font-size:12px;color:var(--p2)}
 
-/* interactive switch */
-.sim{display:grid;grid-template-columns:1fr 1.1fr;gap:18px;padding:22px;border:1px solid var(--line);border-radius:20px;background:rgba(18,22,44,.78)}
-.switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+/* simulator */
+.sim{display:grid;grid-template-columns:1fr 1.1fr;gap:18px;padding:22px;border:1px solid var(--line);border-radius:20px;background:rgba(20,12,38,.8)}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(192,132,252,.05)}
 .switch-row strong{display:block;font-size:15px}
 .switch-row small{color:var(--muted);font-size:13px}
-.toggle{appearance:none;width:56px;height:30px;flex:none;border-radius:999px;border:1px solid var(--line2);background:rgba(255,107,138,.25);cursor:pointer;position:relative;transition:background .2s}
-.toggle::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#ffd7e0;transition:transform .2s}
-.toggle:checked{background:linear-gradient(95deg,rgba(255,110,199,.7),rgba(86,216,245,.7))}
-.toggle:checked::after{transform:translateX(26px);background:#eafcff}
+.toggle{appearance:none;width:56px;height:30px;flex:none;border-radius:999px;border:1px solid var(--line2);background:rgba(255,107,154,.25);cursor:pointer;position:relative;transition:background .2s}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#ffd7e4;transition:transform .2s}
+.toggle:checked{background:linear-gradient(95deg,rgba(192,132,252,.8),rgba(109,40,217,.8))}
+.toggle:checked::after{transform:translateX(26px);background:#f3ecff}
 .state-list{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:8px}
 .state-list li{font-size:14px;color:var(--muted)}
-.state-list li::before{content:"· ";color:var(--cyan);font-weight:700}
+.state-list li::before{content:"· ";color:var(--p2);font-weight:700}
 
 /* commands */
 .cmds{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.cmd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(18,22,44,.78);font:13px/1.5 ui-monospace,Consolas,monospace}
-.cmd code{color:var(--cyan)}
+.cmd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(20,12,38,.8);font:13px/1.5 ui-monospace,Consolas,monospace}
+.cmd code{color:var(--p2)}
 .cmd span{color:var(--muted);font:12px system-ui,sans-serif;text-align:right}
-.copy{flex:none;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.05);color:var(--cyan);font:12px system-ui,sans-serif;padding:5px 9px;cursor:pointer}
-.copy:hover{border-color:var(--cyan)}
+.copy{flex:none;border:1px solid var(--line);border-radius:8px;background:rgba(192,132,252,.08);color:var(--p2);font:12px system-ui,sans-serif;padding:5px 9px;cursor:pointer}
+.copy:hover{border-color:var(--p2)}
 .facts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
-.fact{padding:16px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:14px;color:var(--muted)}
+.fact{padding:16px;border-radius:12px;border:1px solid var(--line);background:rgba(192,132,252,.04);font-size:14px;color:var(--muted)}
 .fact strong{display:block;color:var(--text);margin-bottom:4px}
-footer{background:#0c0e1d;border-top:1px solid var(--line);padding:36px 0;font-size:13px;color:var(--muted)}
+footer{background:#090512;border-top:1px solid var(--line);padding:36px 0;font-size:13px;color:var(--muted)}
 .fcols{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}
-footer a{color:var(--cyan);text-decoration:none}
+footer a{color:var(--p2);text-decoration:none}
 
-.calm .chev{animation:none}
-.calm,.glide{scroll-behavior:auto}
-.js.calm .rv{opacity:1;transform:none;transition:none}
-.js.calm .flip .inner{transition:none}
-@media (max-width:900px){.flips{grid-template-columns:repeat(2,1fr)}.sim{grid-template-columns:1fr}}
+@media (max-width:900px){.flips{grid-template-columns:repeat(2,1fr)}.sim,.why-grid{grid-template-columns:1fr}}
 @media (max-width:640px){
   #nav{height:46px;gap:0;padding:0 6px}
   #nav .sep{display:none}
-  #nav a,#nav button{padding:7px 7px;font-size:12px}
+  #nav a{padding:7px 7px;font-size:12px}
   #nav .mobhide{display:none}
   .flips,.cmds,.facts{grid-template-columns:1fr}
   .flip{height:195px}
   .flow .sticky{padding-top:72px}
   #flowTitle{min-height:3.2em}
   .ticks i{width:36px}
+  #dotLogo{width:78vw;height:78vw}
 }
 </style>
 </head>
 <body>
-<a class="skip" href="#flow">К содержанию</a>
+<a class="skip" href="#why">К содержанию</a>
 <canvas id="cloud" aria-hidden="true"></canvas>
 <div id="flash" aria-hidden="true"></div>
 <div id="boot" aria-hidden="true">
@@ -174,16 +176,16 @@ footer a{color:var(--cyan);text-decoration:none}
 <nav id="nav" aria-label="Основная навигация">
   <a class="home" href="#top" aria-label="Наверх"><img src="logo.png" alt=""></a>
   <span class="sep"></span>
+  <a href="#why" class="lk">зачем</a>
   <a href="#flow" class="lk">как работает</a>
   <a href="#layers" class="lk mobhide">слои</a>
   <a href="#try" class="lk">проверить</a>
   <a href="#commands" class="lk mobhide">команды</a>
-  <button id="motionBtn" type="button" aria-pressed="false">анимации</button>
 </nav>
 
 <main id="top">
   <section class="hero">
-    <img src="logo.png" alt="Логотип Bring Chat Back">
+    <canvas id="dotLogo" width="580" height="580" aria-label="Интерактивный логотип Roblox из точек: проведите мышью или нажмите"></canvas>
     <p class="over">bcb · kill switch для Roblox</p>
     <h1>Чат остаётся, когда VPN отваливается</h1>
     <p class="lead">Закрепляете не-российский сервер в INCY и запускаете <code>bcb pin</code>. Пока IP и страна совпадают, Roblox работает. При российском адресе утилита закрывает запросы раньше, чем клиент их отправит.</p>
@@ -194,7 +196,23 @@ footer a{color:var(--cyan);text-decoration:none}
       <a class="btn btn-sub" href="https://github.com/webrch/BringChatBack" target="_blank" rel="noopener noreferrer">GitHub</a>
     </div>
     <p class="note">Windows проверен. Сборки для Linux и macOS не тестировались.</p>
+    <p class="hint">Проведите мышью по логотипу или нажмите на него</p>
     <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+  </section>
+
+  <section class="pad" id="why">
+    <div class="wrap rv">
+      <div class="sechead"><p class="over">ПОЧЕМУ ЭТО СДЕЛАНО</p><h2>Устал от отключённого чата</h2></div>
+      <div class="prose">
+        <p>Я устал от постоянного отключённого чата в Roblox. Даже на аккаунте с категорией 16+ он пропадал при каждом сбое VPN: зашёл на минутку, адрес сполз на российский, и общение снова недоступно.</p>
+        <p>Я считаю, что русские игроки имеют свободное право пользоваться чатом. Возрастная категория уже выставлена, общение не ломает игру. Блокировка привязана к адресу, поэтому под неё попадают игроки, которые ничего не нарушали.</p>
+        <p class="quote">Поэтому я написал bcb. Утилита страхует от отвала VPN. Пока я на выбранном сервере, всё работает. Как только адрес становится российским, она закрывает Roblox до того, как он этот адрес увидит.</p>
+      </div>
+      <div class="why-grid">
+        <div class="slab"><h3>Что происходит без защиты</h3><p>VPN отключается на секунду, клиент успевает отправить запрос с RU-адресом, чат отключается. Потом приходится заново подключать сервер и перезаходить в игру.</p></div>
+        <div class="slab"><h3>Что делает bcb</h3><p>Следит за выходным IP каждые 2 секунды. При расхождении с закреплённым сервером завершает процессы Roblox, режет его домены и включает правила Firewall. Возвращаете VPN, доступ восстанавливается сам.</p></div>
+      </div>
+    </div>
   </section>
 
   <section class="flow" id="flow" aria-label="Как работает защита">
@@ -208,10 +226,7 @@ footer a{color:var(--cyan);text-decoration:none}
 
   <section class="pad" id="layers">
     <div class="wrap">
-      <div class="sechead rv">
-        <p class="over">ЧЕТЫРЕ СЛОЯ</p>
-        <h2>Что срабатывает при блокировке</h2>
-      </div>
+      <div class="sechead rv"><p class="over">ЧЕТЫРЕ СЛОЯ</p><h2>Что срабатывает при блокировке</h2></div>
       <div class="flips rv" id="flips">
         <div class="flip" data-flip>
           <button class="face front" type="button" aria-expanded="false"><span class="num">01</span><h3>Процессы</h3><p>Завершаются сразу, без прав администратора.</p><span class="hint">нажмите, чтобы открыть</span></button>
@@ -223,12 +238,24 @@ footer a{color:var(--cyan);text-decoration:none}
         </div>
         <div class="flip" data-flip>
           <button class="face front" type="button" aria-expanded="false"><span class="num">03</span><h3>Firewall</h3><p>Закрывает исходящий трафик для exe и эндпоинтов.</p><span class="hint">нажмите, чтобы открыть</span></button>
-          <button class="face back" type="button" aria-label="Закрыть карточку Firewall"><span class="num">03</span><p>Правила для найденных исполняемых файлов Roblox и резолвленных IP его эндпоинтов. Группа <code>BringChatBack</code>, нужны права администратора.</p><span class="hint">нажмите, чтобы вернуться</span></button>
+          <button class="face back" type="button" aria-label="Закрыть карточку Firewall"><span class="num">03</span><p>Правила для найденных файлов Roblox и резолвленных IP его эндпоинтов. Группа <code>BringChatBack</code>, нужны права администратора.</p><span class="hint">нажмите, чтобы вернуться</span></button>
         </div>
         <div class="flip" data-flip>
           <button class="face front" type="button" aria-expanded="false"><span class="num">04</span><h3>hosts</h3><p>Подменяет домены на локальный адрес.</p><span class="hint">нажмите, чтобы открыть</span></button>
           <button class="face back" type="button" aria-label="Закрыть карточку hosts"><span class="num">04</span><p>Заглушки для доменов Roblox в системном файле. Удаляются при возврате закреплённого VPN. Нужны права администратора.</p><span class="hint">нажмите, чтобы вернуться</span></button>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pad" id="details">
+    <div class="wrap rv">
+      <div class="sechead"><p class="over">ПОД КАПОТОМ</p><h2>Как устроена проверка</h2></div>
+      <div class="why-grid">
+        <div class="slab"><h3>Четыре источника, большинство голосов</h3><p><code>ipwho.is</code>, <code>ipinfo.io</code>, <code>ip-api.com</code> и <code>api.country.is</code> опрашиваются параллельно. IP и страна берутся по совпадению ответов. Geo-запросы идут в обход прокси, поэтому собственный kill-switch не мешает проверке.</p></div>
+        <div class="slab"><h3>При ошибке закрывается</h3><p>Если ни один сервис не ответил, доступ блокируется. Режим <code>strict</code> требует точного совпадения IP и страны, <code>country</code> проверяет только страну.</p></div>
+        <div class="slab"><h3>Фоновая служба</h3><p>Служба <code>BringChatBack</code> стартует отложенно после появления сети и работает от имени системы. Команды <code>bcb service start</code> и <code>bcb service stop</code>, переключатели сервиса и автозагрузки в <code>bcb settings</code>.</p></div>
+        <div class="slab"><h3>Смена сервера</h3><p><code>bcb unpin</code> снимает пин и держит Roblox закрытым. Вы подключаете другой не-российский сервер и выполняете <code>bcb pin</code>. Состояние хранится в <code>%APPDATA%\BringChatBack\state.json</code>.</p></div>
       </div>
     </div>
   </section>
@@ -262,7 +289,7 @@ footer a{color:var(--cyan);text-decoration:none}
       </div>
       <div class="facts">
         <div class="fact"><strong>Права администратора</strong>Процессы и прокси работают без них. Для службы, Firewall и <code>hosts</code> запустите <code>install.bat</code> от админа.</div>
-        <div class="fact"><strong>Границы утилиты</strong>Она не обходит блокировки Roblox. Она закрывает доступ при утечке российского IP из-за сбоя VPN.</div>
+        <div class="fact"><strong>Другие системы</strong>На Linux и macOS работают базовые слои: <code>hosts</code> и завершение процессов. Сборки не тестировались; служба Windows, Firewall и прокси доступны только на Windows.</div>
       </div>
     </div>
   </section>
@@ -277,8 +304,7 @@ footer a{color:var(--cyan);text-decoration:none}
 
 <script>
 (function(){
-  var root=document.documentElement,calm=root.classList.contains('calm');
-  var boot=document.getElementById('boot'),flash=document.getElementById('flash');
+  var root=document.documentElement,boot=document.getElementById('boot'),flash=document.getElementById('flash');
   var bootSt=document.getElementById('bootSt'),bootBar=document.getElementById('bootBar');
   var steps=[
     {over:'ШАГ 01 / 04',title:'Закрепить сервер',html:'<span class="dim">[17:04:10]</span> <span class="ok">PIN</span> 45.134.10.20 · NL\n  geo: ipwho.is, ipinfo.io, ip-api.com, api.country.is\n  пин сохранён в %APPDATA%\\BringChatBack\\state.json'},
@@ -287,93 +313,53 @@ footer a{color:var(--cyan);text-decoration:none}
     {over:'ШАГ 04 / 04',title:'Закрыть Roblox',html:'<span class="dim">[17:04:14]</span> <span class="bad">BLOCK</span> kill switch ON\n  killed : RobloxPlayerBeta.exe · Roblox.exe\n  proxy  : ON · *.roblox.com → 403\n  firewall: ON · hosts: ON'}
   ];
   var flowTitle=document.getElementById('flowTitle'),flowOver=document.getElementById('flowOver'),flowTerm=document.getElementById('flowTerm');
-  var ticks=Array.prototype.slice.call(document.querySelectorAll('#flowTicks b'));
-  var cur=-1;
-
-  function setStep(n){
-    if(n===cur)return;cur=n;
-    var s=steps[n];
-    flowOver.textContent=s.over;flowTitle.textContent=s.title;flowTerm.innerHTML=s.html;
-  }
+  var ticks=Array.prototype.slice.call(document.querySelectorAll('#flowTicks b')),cur=-1;
+  function setStep(n){if(n===cur)return;cur=n;var s=steps[n];flowOver.textContent=s.over;flowTitle.textContent=s.title;flowTerm.innerHTML=s.html;}
   function onScroll(){
     var el=document.getElementById('flow'),r=el.getBoundingClientRect();
     var total=el.offsetHeight-window.innerHeight;
     var p=total>0?Math.max(0,Math.min(1,-r.top/total)):0;
-    var idx=Math.min(3,Math.floor(p*4));
-    setStep(idx);
+    var idx=Math.min(3,Math.floor(p*4));setStep(idx);
     for(var i=0;i<ticks.length;i++){
       var v=i<idx?1:(i===idx?(p*4)-i:0);
       ticks[i].style.transform='scaleX('+Math.max(0,Math.min(1,v))+')';
     }
   }
   var queued=false;
-  window.addEventListener('scroll',function(){
-    if(queued)return;queued=true;
-    requestAnimationFrame(function(){onScroll();queued=false;});
-  },{passive:true});
-  window.addEventListener('resize',onScroll);
-  setStep(0);onScroll();
+  window.addEventListener('scroll',function(){if(queued)return;queued=true;requestAnimationFrame(function(){onScroll();queued=false;});},{passive:true});
+  window.addEventListener('resize',onScroll);setStep(0);onScroll();
 
-  var booted=false;try{booted=!!sessionStorage.getItem('bcb-booted')}catch(e){}
-  if(!calm&&!booted){
-    for(var i=0;i<24;i++)bootBar.appendChild(document.createElement('i'));
-    var bars=bootBar.children,msgs=['ПРОВЕРКА ВЫХОДНОГО IP','СРАВНЕНИЕ С ПИНОМ','ЗАПУСК GUARD','ГОТОВО'];
-    var t0=performance.now(),done=false;
-    function finish(){
-      if(done)return;done=true;
-      boot.classList.add('gone');flash.classList.add('on');
-      root.classList.remove('pre');
-      setTimeout(function(){flash.classList.remove('on');boot.style.display='none';},600);
-    }
-    function frame(now){
-      var p=Math.min(1,(now-t0)/1250);
-      for(var j=0;j<bars.length;j++)bars[j].classList.toggle('on',j<Math.floor(p*bars.length));
-      bootSt.textContent=msgs[Math.min(3,Math.floor(p*4))];
-      if(p<1&&!done)requestAnimationFrame(frame);else finish();
-    }
-    requestAnimationFrame(frame);
-    boot.addEventListener('click',finish);
-    try{sessionStorage.setItem('bcb-booted','1')}catch(e){}
-  }else{
-    boot.style.display='none';root.classList.remove('pre');
+  for(var i=0;i<24;i++)bootBar.appendChild(document.createElement('i'));
+  var bars=bootBar.children,msgs=['ПРОВЕРКА ВЫХОДНОГО IP','СРАВНЕНИЕ С ПИНОМ','ЗАПУСК GUARD','ГОТОВО'];
+  var t0=performance.now(),done=false;
+  function finish(){
+    if(done)return;done=true;
+    boot.classList.add('gone');flash.classList.add('on');root.classList.remove('pre');
+    setTimeout(function(){flash.classList.remove('on');boot.style.display='none';},600);
   }
+  function frame(now){
+    var p=Math.min(1,(now-t0)/1250);
+    for(var j=0;j<bars.length;j++)bars[j].classList.toggle('on',j<Math.floor(p*bars.length));
+    bootSt.textContent=msgs[Math.min(3,Math.floor(p*4))];
+    if(p<1&&!done)requestAnimationFrame(frame);else finish();
+  }
+  requestAnimationFrame(frame);boot.addEventListener('click',finish);
 
-  var motionBtn=document.getElementById('motionBtn');
-  function syncMotion(){
-    calm=root.classList.contains('calm');
-    motionBtn.setAttribute('aria-pressed',String(calm));
-    motionBtn.textContent=calm?'анимации: выкл':'анимации: вкл';
-    if(!calm)startCloud();else stopCloud();
-  }
-  motionBtn.addEventListener('click',function(){
-    root.classList.toggle('calm');
-    try{localStorage.setItem('bcb-motion',root.classList.contains('calm')?'off':'on')}catch(e){}
-    syncMotion();
-  });
-  syncMotion();
-
-  if('IntersectionObserver'in window){
-    var io=new IntersectionObserver(function(entries){
-      entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
-    },{threshold:.12});
-    document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
-    var navLinks=Array.prototype.slice.call(document.querySelectorAll('#nav .lk'));
-    var ioNav=new IntersectionObserver(function(entries){
-      entries.forEach(function(e){
-        if(e.isIntersecting)navLinks.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id);});
-      });
-    },{rootMargin:'-40% 0px -50% 0px'});
-    ['flow','layers','try','commands'].forEach(function(id){var el=document.getElementById(id);if(el)ioNav.observe(el);});
-  }else{
-    document.querySelectorAll('.rv').forEach(function(el){el.classList.add('in');});
-  }
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+  },{threshold:.12});
+  document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
+  var navLinks=Array.prototype.slice.call(document.querySelectorAll('#nav .lk'));
+  var ioNav=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting)navLinks.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id);});
+    });
+  },{rootMargin:'-40% 0px -50% 0px'});
+  ['why','flow','layers','details','try','commands'].forEach(function(id){var el=document.getElementById(id);if(el)ioNav.observe(el);});
 
   document.querySelectorAll('[data-flip]').forEach(function(card){
     card.querySelectorAll('.face').forEach(function(btn){
-      btn.addEventListener('click',function(){
-        var on=card.classList.toggle('on');
-        card.querySelector('.front').setAttribute('aria-expanded',String(on));
-      });
+      btn.addEventListener('click',function(){var on=card.classList.toggle('on');card.querySelector('.front').setAttribute('aria-expanded',String(on));});
     });
   });
 
@@ -383,44 +369,82 @@ footer a{color:var(--cyan);text-decoration:none}
     html:'<span class="dim">[17:04:12]</span> <span class="ok">ALLOW</span> pinned VPN verified\n  IP     : 45.134.10.20\n  country: NL · Нидерланды\n  Roblox : открыт'};
   var BLOCK={sub:'IP 95.31.1.1 · RU',list:['Пин: 45.134.10.20 · NL','Сейчас: 95.31.1.1 · RU','Совпадение: нет','Решение: блокировка'],
     html:'<span class="dim">[17:04:14]</span> <span class="bad">BLOCK</span> Russian exit IP detected\n  killed : RobloxPlayerBeta.exe · Roblox.exe\n  proxy  : ON · *.roblox.com → 403\n  firewall: ON · hosts: ON\n  Roblox : закрыт'};
-  function renderSim(){
-    var m=toggle.checked?ALLOW:BLOCK;
-    subtitle.textContent=m.sub;
-    stateList.innerHTML=m.list.map(function(s){return '<li>'+s+'</li>';}).join('');
-    simTerm.innerHTML=m.html;
-  }
+  function renderSim(){var m=toggle.checked?ALLOW:BLOCK;subtitle.textContent=m.sub;stateList.innerHTML=m.list.map(function(s){return '<li>'+s+'</li>';}).join('');simTerm.innerHTML=m.html;}
   toggle.addEventListener('change',renderSim);renderSim();
 
   document.querySelectorAll('.copy').forEach(function(btn){
     btn.addEventListener('click',function(){
       if(!navigator.clipboard)return;
       navigator.clipboard.writeText(btn.dataset.copy).then(function(){
-        btn.textContent='скопировано';
-        setTimeout(function(){btn.textContent='копировать';},1300);
+        btn.textContent='скопировано';setTimeout(function(){btn.textContent='копировать';},1300);
       }).catch(function(){});
     });
   });
 
-  /* background dot cloud */
-  var canvas=document.getElementById('cloud'),ctx=canvas.getContext('2d'),raf=0,dots=[],w=0,h=0;
-  function resize(){w=canvas.width=innerWidth;h=canvas.height=innerHeight;
-    dots=[];var n=Math.min(70,Math.max(28,Math.floor(w*h/24000)));
-    for(var i=0;i<n;i++)dots.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.6+.5,s:Math.random()*.25+.08,c:Math.random()});
+  /* background dot cloud with pointer springs */
+  var cv=document.getElementById('cloud'),cx=cv.getContext('2d'),W=0,H=0,bg=[],pointer={x:-999,y:-999};
+  function resizeBg(){
+    W=cv.width=innerWidth;H=cv.height=innerHeight;
+    var n=Math.min(90,Math.max(34,Math.floor(W*H/19000)));bg=[];
+    for(var i=0;i<n;i++)bg.push({hx:Math.random()*W,hy:Math.random()*H,x:0,y:0,vx:0,vy:0,r:Math.random()*1.5+.5,c:Math.random()});
+    bg.forEach(function(d){d.x=d.hx;d.y=d.hy;});
   }
-  function paint(){
-    ctx.clearRect(0,0,w,h);
-    var off=(window.scrollY||0)*.035;
-    for(var i=0;i<dots.length;i++){
-      var d=dots[i],y=(d.y-off)%(h+40);if(y<0)y+=h+40;
-      ctx.beginPath();ctx.arc(d.x,y,d.r,0,6.283);
-      ctx.fillStyle=d.c<.34?'rgba(255,110,199,.36)':(d.c<.68?'rgba(155,140,255,.32)':'rgba(86,216,245,.32)');
-      ctx.fill();
+  window.addEventListener('mousemove',function(e){pointer.x=e.clientX;pointer.y=e.clientY;},{passive:true});
+  window.addEventListener('mouseleave',function(){pointer.x=-999;pointer.y=-999;});
+  resizeBg();window.addEventListener('resize',resizeBg);
+
+  /* interactive Roblox tilted-square logo made of dots */
+  var lc=document.getElementById('dotLogo'),lx=lc.getContext('2d'),LW=580,LH=580,logo=[],lp={x:-999,y:-999};
+  function buildLogo(){
+    logo=[];
+    var mid=290,half=196,hole=56,gap=9;
+    for(var y=mid-half;y<=mid+half;y+=gap){
+      for(var x=mid-half;x<=mid+half;x+=gap){
+        var dx=Math.abs(x-mid),dy=Math.abs(y-mid);
+        if(dx+dy<=half && dx+dy>=hole){
+          logo.push({hx:x,hy:y,x:mid+(Math.random()-.5)*440,y:mid+(Math.random()-.5)*440,vx:0,vy:0,r:(Math.random()*1.1+1.55)*(LW/580),ph:Math.random()*6.28});
+        }
+      }
     }
-    raf=requestAnimationFrame(paint);
   }
-  function startCloud(){if(raf||calm)return;resize();paint();}
-  function stopCloud(){if(raf)cancelAnimationFrame(raf);raf=0;ctx.clearRect(0,0,w,h);}
-  window.addEventListener('resize',function(){if(!calm)resize();});
+  buildLogo();
+  lc.addEventListener('mousemove',function(e){
+    var b=lc.getBoundingClientRect();lp.x=(e.clientX-b.left)*(LW/b.width);lp.y=(e.clientY-b.top)*(LH/b.height);
+  });
+  lc.addEventListener('mouseleave',function(){lp.x=-999;lp.y=-999;});
+  lc.addEventListener('click',function(){
+    logo.forEach(function(d){
+      var a=Math.atan2(d.y-290,d.x-290)+Math.random()*.6,force=8+Math.random()*14;
+      d.vx+=Math.cos(a)*force;d.vy+=Math.sin(a)*force;
+    });
+  });
+
+  function tick(now){
+    var t=now*.001;
+    cx.clearRect(0,0,W,H);
+    var off=(window.scrollY||0)*.03;
+    for(var i=0;i<bg.length;i++){
+      var d=bg[i];
+      var px=d.hx,py=(d.hy-off)%(H+40);if(py<0)py+=H+40;
+      var bdx=px-pointer.x,bdy=py-pointer.y,bd2=bdx*bdx+bdy*bdy;
+      if(bd2<12000&&bd2>1){var f=(1-Math.sqrt(bd2)/110)*3.2;d.vx+=bdx/Math.sqrt(bd2)*f;d.vy+=bdy/Math.sqrt(bd2)*f;}
+      d.vx+=(px-d.x)*.04;d.vy+=(py-d.y)*.04;d.vx*=.88;d.vy*=.88;d.x+=d.vx;d.y+=d.vy;
+      cx.beginPath();cx.arc(d.x,d.y,d.r,0,6.283);
+      cx.fillStyle=d.c<.5?'rgba(192,132,252,.34)':'rgba(139,92,246,.26)';cx.fill();
+    }
+    lx.clearRect(0,0,LW,LH);
+    for(var j=0;j<logo.length;j++){
+      var p=logo[j];
+      var ldx=p.x-lp.x,ldy=p.y-lp.y,ld2=ldx*ldx+ldy*ldy;
+      if(ld2<11000&&ld2>1){var lf=(1-Math.sqrt(ld2)/105)*7;p.vx+=ldx/Math.sqrt(ld2)*lf;p.vy+=ldy/Math.sqrt(ld2)*lf;}
+      p.vx+=(p.hx-p.x)*.055;p.vy+=(p.hy-p.y)*.055;p.vx*=.86;p.vy*=.86;p.x+=p.vx;p.y+=p.vy;
+      var glow=.45+.35*Math.sin(t*1.4+p.ph);
+      lx.beginPath();lx.arc(p.x,p.y,p.r,0,6.283);
+      lx.fillStyle=(j%3===0)?'rgba(233,213,255,'+glow+')':'rgba(168,85,247,'+glow+')';lx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
 })();
 </script>
 </body>
